@@ -91,3 +91,5 @@ La plataforma acepta archivos de cualquier negocio asociados a su `negocio_id` b
 * Compras a proveedores, devoluciones y nómina.
 * Tráfico diario de peajes (INVIAS publica por rango `FechaDesde` – `FechaHasta`, no día a día).
 * Detalle venta por venta con producto (los archivos son agregados por día y por producto, sin detalle por ticket individual).
+
+
