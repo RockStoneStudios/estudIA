@@ -1,13 +1,16 @@
-# Contrato: fuentes del proyecto corredor vial
+# Contrato de Datos: Plataforma de Analítica y Predicción (Occidente Antioqueño)
 
-## 1. Peajes INVIAS - `peajes_invias`
-Filtro del proyecto: `Peaje ILIKE '%SAN CRISTOBAL%'` y `Departamento = 'Antioquia'`.
-Solo se usa San Cristóbal, porque es el peaje del corredor Medellín - Sopetrán. 
+## Módulo 1: Contexto Regional (Peajes y Clima)
 
-Archivo: `6._Resumen_Mensual_por_estación_de_Peaje_Tráfico_y_Recaudo_2014_a_jun_2026.xlsx`
-Hoja: `TABLA DE SALIDA DETALLE REPORTE`
+### 1. Peajes INVIAS — `peajes_invias`
+* **Filtro:** `Peaje ILIKE '%SAN CRISTOBAL%'` y `Departamento = 'Antioquia'`
+* **Archivo fuente:** `6._Resumen_Mensual_por_estación_de_Peaje_Tráfico_y_Recaudo_2014_a_jun_2026.xlsx`
+* **Hoja:** `TABLA DE SALIDA DETALLE REPORTE`
+* **Clave primaria:** `(IdPeaje, FechaDesde, FechaHasta, IdCategoriaTarifa)`
+* **Frecuencia:** Mensual / quincenal
+* **Responsable:** INVIAS
 
-| columna real en Excel | tipo | ¿puede faltar? | ejemplo de tu foto |
+| Columna | Tipo | ¿Puede faltar? | Ejemplo |
 | --- | --- | --- | --- |
 | IdReporte | entero | no | 17800 |
 | IdPeaje | entero | no | 26 |
@@ -16,8 +19,8 @@ Hoja: `TABLA DE SALIDA DETALLE REPORTE`
 | Municipio | texto | no | San Cristobal |
 | Divipola | texto | no | 05190 |
 | Proyecto | texto | no | IP - Vías del Nus |
-| FechaDesde | fecha | no | 1/01/2026 |
-| FechaHasta | fecha | no | 15/01/2026 |
+| FechaDesde | fecha | no | 2026-01-01 |
+| FechaHasta | fecha | no | 2026-01-15 |
 | IdCategoriaTarifa | entero | no | 1 |
 | Tarifa | número | no | 24600 |
 | Trafico | entero | no | 98093 |
@@ -28,37 +31,38 @@ Hoja: `TABLA DE SALIDA DETALLE REPORTE`
 | RecaudoEvasores | número | no | 0 |
 | RecaudoTotal | número | no | 2413087800 |
 | TPDM | entero | no | 3182 |
-| FechaCorte | fecha | no | Ver nota |
+| FechaCorte | fecha | no | 2026-01-15 |
 
-Clave: `IdReporte` - Cada fila es un peaje, en un rango de fechas, para una categoría.
-Frecuencia: mensual / quincenal, cuando INVIAS publica.
-Responsable: INVIAS
-Nota: `FechaCorte` en tu foto sale como `####` porque la columna está angosta en Excel. Al leer el archivo hay que ensancharla, no está vacía.
+### 2. Clima — `clima_diario`
+* **Fuente:** API Open-Meteo (`https://api.open-meteo.com/v1/forecast?latitude=6.50&longitude=-75.75&daily=temperature_2m_max,precipitation_sum&timezone=America%2FBogota`)
+* **Clave primaria:** `fecha`
+* **Frecuencia:** Diaria, 6:00 a. m.
+* **Responsable:** Open-Meteo
 
-## 2. Clima - `clima_diario` - API Open-Meteo
-
-| columna | tipo | ¿puede faltar? | ejemplo |
+| Columna | Tipo | ¿Puede faltar? | Ejemplo |
 | --- | --- | --- | --- |
 | fecha | fecha | no | 2026-10-03 |
 | temperatura_max | número | no | 28.5 |
 | lluvia_mm | número | no | 6.3 |
-| es_dia_lluvioso | sí/no | no | TRUE |
+| es_dia_lluvioso | booleano | no | TRUE |
 
-Clave: `fecha`
-Frecuencia: diaria, 6:00 a.m.
-Responsable: Open-Meteo - `https://api.open-meteo.com/v1/forecast?latitude=6.50&longitude=-75.75&daily=temperature_2m_max,precipitation_sum&timezone=America%2FBogota`
+---
 
-## 3. Ventas Caserón - `ventas_caseron` - TU ARCHIVO REAL
+## Módulo 2: Analítica, Recomendaciones y ML para Negocios
 
-Archivo: `ventas_caseron.xlsx`
-Título fila 1: `Reporte de Ventas Datos de Ventas Desde 2026-10-01 a 2026-10-31, Periodo de Tiempo por Dia 12:00 AM - 11:59 PM`
+### 3. Ventas diarias — `ventas_por_dia`
+* **Fuente:** Archivo Excel/CSV cargado por cada negocio (piloto: `ventas_caseron.xlsx`)
+* **Clave primaria:** `(negocio_id, fecha)`
+* **Frecuencia:** Bajo demanda
+* **Responsable:** Cada negocio autenticado
 
-| columna real en Excel | tipo | ¿puede faltar? | ejemplo de tu foto 2026-10-01 |
+| Columna | Tipo | ¿Puede faltar? | Ejemplo |
 | --- | --- | --- | --- |
+| negocio_id | texto/entero | no | caseron_piloto |
 | Fecha | fecha | no | 2026-10-01 |
 | Total de Pedidos | entero | no | 18 |
 | Monto Total de Impuestos | número | no | 0.00 |
-| Efectivo | número | no | 743,000.00 |
+| Efectivo | número | no | 743000.00 |
 | UPI | número | no | 0.00 |
 | Tarjeta | número | no | 0.00 |
 | Razorpay | número | no | 0.00 |
@@ -67,48 +71,26 @@ Título fila 1: `Reporte de Ventas Datos de Ventas Desde 2026-10-01 a 2026-10-31
 | Costo de Envío | número | no | 0.00 |
 | Descuento | número | no | 0.00 |
 | Propina | número | no | 0.00 |
-| Total | número | no | 831,000.00 |
-| Total (Sin Propina) | número | no | 831,000.00 |
+| Total | número | no | 831000.00 |
+| Total (Sin Propina) | número | no | 831000.00 |
 
-Clave: `Fecha`
-Frecuencia: diaria
-Responsable: Restaurante El Caserón
-Nota: Fila 1 es título, se ignora. Encabezado real en fila 2.
-Nota 2: Las plataformas de pago NO se quitan. Son 6 columnas y se guardan todas: `Efectivo`, `UPI`, `Tarjeta`, `Razorpay`, `Stripe`, `Flutterwave`.
+### 4. Ventas por producto — `ventas_por_producto`
+* **Fuente:** Archivo Excel/CSV cargado por cada negocio (piloto: `productos_vendidos_Caseron.xlsx`)
+* **Clave primaria:** `(negocio_id, nombre_producto, nombre_categoria)`
+* **Frecuencia:** Bajo demanda
+* **Responsable:** Cada negocio autenticado
 
-## 4. Productos - `productos_vendidos_caseron` - TU ARCHIVO REAL
-
-Archivo: `productos_vendidos_Caseron.xlsx`
-Título fila 1: `Reporte por Producto Datos de Ventas Desde 2026-01-01 a 2026-11-19, Periodo de Tiempo por Dia 12:00 AM - 11:59 PM`
-
-| columna real en Excel | tipo | ¿puede faltar? | ejemplo |
+| Columna | Tipo | ¿Puede faltar? | Ejemplo |
 | --- | --- | --- | --- |
-| Nombre del Producto | texto | no | Por verificar en tu foto, primera columna |
-| Nombre de la Categoría | texto | no | Por verificar, segunda columna |
-| Cantidad Vendida | entero | no | Ej: 120 |
-| Precio de Venta | número | no | Ej: 38000 |
-| Ingresos Totales | número | no | Ej: 4560000 |
+| negocio_id | texto/entero | no | caseron_piloto |
+| Nombre del Producto | texto | no | Bandeja Paisa |
+| Nombre de la Categoría | texto | no | Platos Fuertes |
+| Cantidad Vendida | entero | no | 120 |
+| Precio de Venta | número | no | 38000 |
+| Ingresos Totales | número | no | 4560000 |
 
-Clave: `Nombre del Producto` + `Nombre de la Categoría`
-Frecuencia: diaria / por periodo, viene agregado.
-Responsable: Restaurante El Caserón
-Nota: Fila 1 es título, se ignora. Encabezado real en fila 2.
+---
 
-## 5. Discoteca - `ventas_discoteca` - POR CONFIRMAR
-
-Misma estructura que `ventas_caseron.xlsx`, con una columna extra `negocio = 'discoteca'` para separar de restaurante. Archivo por confirmar.
-
-## Cómo se unen - CORREGIDO, sin inventar JOIN
-
-```sql
--- 1. Ventas + Clima: SÍ se puede, por fecha
-ventas_caseron.Fecha = clima_diario.fecha
-
--- 2. Ventas + Peajes: SÍ se puede, por rango de fechas
--- Si la fecha de venta está entre FechaDesde y FechaHasta del peaje
-ventas_caseron.Fecha BETWEEN peajes_invias.FechaDesde AND peajes_invias.FechaHasta
-
--- 3. Ventas + Productos: NO se puede a nivel de venta individual
--- Porque ventas viene agregado por día y productos viene agregado por producto.
--- No hay venta_id ni producto_id que los una.
--- Se analizan por separado: ventas por día, productos por producto.
+## Reglas de relación
+* **Módulo 1 y Módulo 2:** Independientes, sin `JOIN` entre sí.
+* **`ventas_por_dia` y `ventas_por_producto`:** Independientes, sin `JOIN` a nivel de venta individual.
