@@ -94,3 +94,6 @@
 ## Reglas de relación
 * **Módulo 1 y Módulo 2:** Independientes, sin `JOIN` entre sí.
 * **`ventas_por_dia` y `ventas_por_producto`:** Independientes, sin `JOIN` a nivel de venta individual.
+
+
+
